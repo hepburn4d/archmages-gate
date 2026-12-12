@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10101b">
+  <meta name="description" content="Archmages Gate — a world of ancient magic awaits.">
+  <title>Archmages Gate</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: Georgia, "Times New Roman", serif;
+      background: #10101b;
+      color: #f4eedf;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      place-items: center;
+      padding: 2rem;
+      background:
+        radial-gradient(ellipse at 50% 42%, #30234a 0, #191629 36%, #10101b 72%);
+    }
+
+    main {
+      width: min(100%, 48rem);
+      padding: clamp(2rem, 8vw, 5rem) 1rem;
+      text-align: center;
+    }
+
+    .sigil {
+      display: grid;
+      place-items: center;
+      width: 5rem;
+      height: 5rem;
+      margin: 0 auto 2rem;
+      border: 1px solid #d5b875;
+      border-radius: 50%;
+      color: #e8cf91;
+      font-size: 2rem;
+      box-shadow: 0 0 2.5rem #bd8cff3b, inset 0 0 1.5rem #bd8cff20;
+    }
+
+    .eyebrow {
+      margin: 0 0 1rem;
+      color: #d5b875;
+      font: 0.75rem/1.5 system-ui, sans-serif;
+      letter-spacing: 0.28em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(3rem, 10vw, 6rem);
+      font-weight: 400;
+      letter-spacing: -0.045em;
+      line-height: 0.98;
+    }
+
+    .intro {
+      max-width: 32rem;
+      margin: 1.5rem auto 0;
+      color: #c4bdcf;
+      font-size: clamp(1.05rem, 3vw, 1.3rem);
+      line-height: 1.7;
+    }
+
+    .rule {
+      width: 4rem;
+      height: 1px;
+      margin: 2rem auto;
+      background: #d5b875;
+    }
+
+    footer {
+      color: #8d879b;
+      font: 0.8rem/1.6 system-ui, sans-serif;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div class="sigil" aria-hidden="true">✦</div>
+    <p class="eyebrow">A new world awaits</p>
+    <h1>Archmages<br>Gate</h1>
+    <p class="intro">Beyond the threshold, ancient magic stirs. The journey begins here.</p>
+    <div class="rule" aria-hidden="true"></div>
+    <footer>THE GATE IS OPEN</footer>
+  </main>
+</body>
+</html>
