@@ -97,7 +97,8 @@ function itemFor(value){return ITEM_CATALOG.find(x=>x.n===value)||null}
 function abilityTotal(c,k){let raw=c?.abilities?.[k];if(raw===""||raw==null||!Number.isFinite(Number(raw)))return null;let origin=bonusMap(ORIGIN_BONUS[c.origin]||"")[k]||0,bg=bonusMap(BG_BONUS[BACKGROUNDS.indexOf(c.background)]||"")[k]||0,gear=Number(itemFor(c.combat?.armour)?.ability?.[k]||0);return Math.min(10,Number(raw)+origin+bg+gear)}
 function acTotal(c){let armor=itemFor(c?.combat?.armour),shield=itemFor(c?.combat?.offHand);if(!armor?.ac)return Number(c?.combat?.ac||10)+(shield?.shield||0);let dex=abilityTotal(c,"dex")??0;return armor.ac+(armor.dexMax?Math.max(0,Math.min(armor.dexMax,dex)):0)+(shield?.shield||0)}
 function itemSummary(value){let item=itemFor(value);if(!item)return "";let bits=[item.d];if(item.atk)bits.push(signed(item.atk)+" to hit");if(item.dmg)bits.push(signed(item.dmg)+" damage");if(item.shield)bits.push(signed(item.shield)+" AC");if(item.ability)Object.entries(item.ability).forEach(([k,v])=>bits.push(signed(v)+" "+k.toUpperCase()));return bits.join(" · ")}
-function inventoryLimit(c){return Math.max(0,10+(abilityTotal(c,"con")??0))}\nfunction maxHpTotal(c){return Math.max(1,10+(abilityTotal(c,"con")??0))}
+function inventoryLimit(c){return Math.max(0,10+(abilityTotal(c,"con")??0))}
+function maxHpTotal(c){return Math.max(1,10+(abilityTotal(c,"con")??0))}
 function render(){
 let c=active();$("characterSelect").innerHTML=chars.map(x=>'<option value="'+safe(x.id)+'">'+safe(x.name||"Unnamed Character")+'</option>').join("");$("characterSelect").value=activeId;
 $("nameView").textContent=c?.name||"Unnamed Character";$("originView").textContent=shown("origin","Choose an origin");$("backgroundView").textContent=shown("background","Choose a background");$("levelView").textContent="Level "+(c?.level||"1");$("xpView").textContent=(c?.experience||"0")+" XP";
