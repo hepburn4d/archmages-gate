@@ -1,0 +1,16 @@
+{
+  "name": "Archmage's Gate",
+  "short_name": "Archmage's Gate",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#11101a",
+  "theme_color": "#11101a",
+  "icons": [
+    {
+      "src": "/icons/archmage-gate.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
