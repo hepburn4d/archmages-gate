@@ -2,95 +2,537 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#10101b">
-  <meta name="description" content="Archmages Gate — a world of ancient magic awaits.">
-  <title>Archmages Gate</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#11101a">
+  <meta name="description" content="A mobile-friendly character sheet for Archmages Gate.">
+  <title>Archmages Gate — Character Journal</title>
   <style>
     :root {
       color-scheme: dark;
-      font-family: Georgia, "Times New Roman", serif;
-      background: #10101b;
-      color: #f4eedf;
+      --bg: #11101a;
+      --panel: #1b1927;
+      --panel-2: #211e30;
+      --line: #393248;
+      --gold: #d5b875;
+      --gold-soft: #ead6a2;
+      --ink: #f4eedf;
+      --muted: #a9a1b5;
+      --purple: #a88bd1;
+      --green: #91b99b;
+      --red: #d88b88;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      font-synthesis: none;
     }
-
     * { box-sizing: border-box; }
-
-    body {
-      min-height: 100vh;
-      margin: 0;
-      display: grid;
-      place-items: center;
-      padding: 2rem;
-      background:
-        radial-gradient(ellipse at 50% 42%, #30234a 0, #191629 36%, #10101b 72%);
+    body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% -15%, #342747 0, var(--bg) 48rem); }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { width: min(1120px, 100%); margin: 0 auto; padding: 22px 22px 100px; }
+    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding: 8px 0 22px; border-bottom:1px solid #332d40; }
+    .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+    .brand-mark { width:42px; height:42px; border:1px solid var(--gold); border-radius:50%; display:grid; place-items:center; color:var(--gold-soft); font-size:21px; box-shadow: inset 0 0 18px #bd8cff20, 0 0 24px #bd8cff18; flex:none; }
+    .brand h1 { margin:0; font: 400 clamp(1.25rem, 3vw, 1.8rem)/1.1 Georgia,serif; letter-spacing:.01em; }
+    .brand p { margin:4px 0 0; color:var(--muted); font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; }
+    .top-actions { display:flex; gap:8px; align-items:center; }
+    .btn { border:1px solid var(--line); background:#211e2d; color:var(--ink); border-radius:10px; padding:10px 13px; font-size:.86rem; transition:background .15s,border-color .15s,transform .15s; }
+    .btn:hover { border-color:#75638b; background:#2a2538; }
+    .btn:active { transform:translateY(1px); }
+    .btn.primary { background:#59466d; border-color:#80699a; color:#fff8e9; }
+    .btn.ghost { background:transparent; }
+    .btn.danger { color:#f0b1ac; border-color:#654044; }
+    .btn.small { padding:7px 10px; font-size:.78rem; }
+    .character-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 0 16px; }
+    .character-select-wrap { min-width:0; display:flex; align-items:center; gap:12px; }
+    .character-select-wrap label { color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.13em; white-space:nowrap; }
+    select, input, textarea { color:var(--ink); background:#14121d; border:1px solid #40384d; border-radius:9px; padding:11px 12px; width:100%; min-width:0; outline:none; }
+    select:focus, input:focus, textarea:focus { border-color:var(--gold); box-shadow:0 0 0 3px #d5b8751c; }
+    #characterSelect { width:min(300px, 52vw); font-family:Georgia,serif; font-size:1.05rem; }
+    .save-state { color:var(--muted); font-size:.76rem; display:flex; align-items:center; gap:7px; white-space:nowrap; }
+    .save-dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 9px #91b99b70; }
+    .save-state.error .save-dot { background:var(--red); }
+    .tabs { display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; padding:5px; background:#171520; border:1px solid #302a3a; border-radius:13px; }
+    .tabs::-webkit-scrollbar { display:none; }
+    .tab { flex:1 0 auto; border:0; border-radius:9px; color:#aaa2b6; background:transparent; padding:11px 14px; font-size:.83rem; }
+    .tab[aria-selected="true"] { background:#3a3049; color:#f3dfad; box-shadow:inset 0 0 0 1px #5c4b6e; }
+    main { padding-top:20px; }
+    .page { display:none; animation:fade .18s ease; }
+    .page.active { display:block; }
+    @keyframes fade { from { opacity:.5; transform:translateY(3px); } to { opacity:1; transform:none; } }
+    .page-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:2px 0 17px; }
+    .page-heading h2 { margin:0; font:400 1.7rem/1.15 Georgia,serif; }
+    .page-heading p { margin:5px 0 0; color:var(--muted); font-size:.83rem; }
+    .eyebrow { color:var(--gold); text-transform:uppercase; letter-spacing:.18em; font-size:.67rem; margin:0 0 7px; }
+    .grid { display:grid; gap:14px; }
+    .overview-grid { grid-template-columns:1.2fr .8fr; }
+    .card { background:linear-gradient(145deg,#211e2d,#191723); border:1px solid #3a3345; border-radius:15px; padding:17px; min-width:0; }
+    .card h3 { margin:0 0 14px; font:400 1.13rem Georgia,serif; color:#ead8ad; }
+    .hero-card { position:relative; overflow:hidden; min-height:190px; display:flex; flex-direction:column; justify-content:center; }
+    .hero-card:after { content:"✧"; position:absolute; right:18px; top:-28px; font-size:170px; color:#c9a8ef0b; pointer-events:none; }
+    .hero-name { font:400 clamp(2rem,6vw,3.3rem)/1 Georgia,serif; margin:0; overflow-wrap:anywhere; }
+    .hero-sub { color:#c3b9cc; margin:10px 0 0; font-size:.9rem; }
+    .hero-meta { display:flex; gap:8px; flex-wrap:wrap; margin-top:18px; }
+    .chip { border:1px solid #51455f; background:#2b2537; border-radius:30px; padding:6px 10px; color:#dfd2e8; font-size:.75rem; }
+    .stat-row { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+    .stat { background:#171520; border:1px solid #373043; border-radius:12px; padding:13px 8px; text-align:center; }
+    .stat strong { display:block; font:400 1.8rem Georgia,serif; color:var(--gold-soft); }
+    .stat span { display:block; margin-top:4px; color:var(--muted); font-size:.68rem; text-transform:uppercase; letter-spacing:.12em; }
+    .ability-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:9px; }
+    .ability { background:#171520; border:1px solid #393244; border-radius:12px; text-align:center; padding:13px 7px; }
+    .ability b { display:block; font:400 1.55rem Georgia,serif; color:#ead8ad; }
+    .ability small { display:block; color:var(--muted); font-size:.66rem; letter-spacing:.08em; margin-top:4px; }
+    .section-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+    .field { display:flex; flex-direction:column; gap:6px; min-width:0; }
+    .field label, .field-label { color:#c1b8cb; font-size:.75rem; letter-spacing:.04em; }
+    .field input, .field textarea { font-size:.92rem; }
+    .field textarea { resize:vertical; min-height:100px; line-height:1.5; }
+    .field.full { grid-column:1/-1; }
+    .subheading { grid-column:1/-1; margin:7px 0 -3px; padding-bottom:9px; border-bottom:1px solid #383143; color:var(--gold); text-transform:uppercase; letter-spacing:.15em; font-size:.68rem; }
+    .ability-edit { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
+    .ability-edit .field { background:#171520; border:1px solid #373043; border-radius:11px; padding:10px; }
+    .ability-edit input { text-align:center; font:1.2rem Georgia,serif; }
+    .inventory-list { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:9px; }
+    .inventory-item { display:flex; align-items:center; gap:9px; background:#171520; border:1px solid #373043; border-radius:10px; padding:8px; }
+    .slot-number { color:var(--gold); font: .9rem Georgia,serif; width:20px; text-align:center; flex:none; }
+    .inventory-item input { border:0; background:transparent; padding:7px 4px; }
+    .inventory-item input:focus { box-shadow:none; border:0; background:#211d2b; }
+    .reputation-list { display:grid; gap:8px; }
+    .rep-row { display:grid; grid-template-columns:minmax(0,1fr) 125px 34px; align-items:center; gap:10px; padding:9px 10px; border:1px solid #393244; border-radius:10px; background:#171520; }
+    .rep-row input { background:transparent; border:0; padding:7px 4px; }
+    .rep-row input:focus { box-shadow:none; }
+    .rep-row input[type="range"] { padding:0; accent-color:var(--gold); }
+    .rep-score { text-align:center; color:var(--gold-soft); font:1rem Georgia,serif; }
+    .icon-btn { width:32px; height:32px; border:1px solid #4b3d4b; border-radius:8px; color:#c99b9b; background:transparent; }
+    .empty { border:1px dashed #51465b; border-radius:12px; padding:28px 18px; text-align:center; color:var(--muted); }
+    .empty strong { display:block; color:var(--ink); font:1.2rem Georgia,serif; margin-bottom:7px; }
+    .notice { color:#a9a1b5; font-size:.75rem; line-height:1.5; margin:14px 2px 0; }
+    .footer { text-align:center; color:#756e80; font-size:.7rem; letter-spacing:.1em; margin-top:32px; }
+    .mobile-nav { display:none; }
+    .hidden-file { display:none; }
+    @media (max-width:720px) {
+      .shell { padding:13px 13px calc(92px + env(safe-area-inset-bottom)); }
+      .topbar { padding:5px 0 15px; }
+      .brand-mark { width:37px; height:37px; }
+      .brand p { font-size:.59rem; letter-spacing:.12em; }
+      .top-actions .btn { padding:9px 10px; font-size:.76rem; }
+      .top-actions .desktop-label { display:none; }
+      .character-bar { align-items:flex-start; flex-direction:column; gap:10px; padding:15px 0 12px; }
+      .character-select-wrap { width:100%; }
+      #characterSelect { flex:1; width:1px; }
+      .save-state { padding-left:2px; }
+      .tabs { display:none; }
+      main { padding-top:9px; }
+      .overview-grid, .section-grid { grid-template-columns:1fr; }
+      .page-heading h2 { font-size:1.5rem; }
+      .card { padding:14px; }
+      .mobile-nav { display:grid; grid-template-columns:repeat(6,1fr); gap:4px; position:fixed; z-index:10; left:0; right:0; bottom:0; padding:8px 8px calc(8px + env(safe-area-inset-bottom)); background:#15131ff2; border-top:1px solid #393244; backdrop-filter:blur(16px); }
+      .mobile-nav .tab { min-width:0; padding:8px 3px; font-size:.66rem; }
+      .mobile-nav .tab span { display:block; font-size:1.05rem; margin-bottom:3px; }
+      .inventory-list { grid-template-columns:1fr; }
+      .rep-row { grid-template-columns:minmax(0,1fr) 90px 30px; gap:5px; padding:7px; }
+      .ability-edit { grid-template-columns:repeat(2,minmax(0,1fr)); }
+      .stat strong { font-size:1.55rem; }
     }
-
-    main {
-      width: min(100%, 48rem);
-      padding: clamp(2rem, 8vw, 5rem) 1rem;
-      text-align: center;
+    @media (min-width:721px) {
+      .mobile-nav { display:none !important; }
     }
-
-    .sigil {
-      display: grid;
-      place-items: center;
-      width: 5rem;
-      height: 5rem;
-      margin: 0 auto 2rem;
-      border: 1px solid #d5b875;
-      border-radius: 50%;
-      color: #e8cf91;
-      font-size: 2rem;
-      box-shadow: 0 0 2.5rem #bd8cff3b, inset 0 0 1.5rem #bd8cff20;
-    }
-
-    .eyebrow {
-      margin: 0 0 1rem;
-      color: #d5b875;
-      font: 0.75rem/1.5 system-ui, sans-serif;
-      letter-spacing: 0.28em;
-      text-transform: uppercase;
-    }
-
-    h1 {
-      margin: 0;
-      font-size: clamp(3rem, 10vw, 6rem);
-      font-weight: 400;
-      letter-spacing: -0.045em;
-      line-height: 0.98;
-    }
-
-    .intro {
-      max-width: 32rem;
-      margin: 1.5rem auto 0;
-      color: #c4bdcf;
-      font-size: clamp(1.05rem, 3vw, 1.3rem);
-      line-height: 1.7;
-    }
-
-    .rule {
-      width: 4rem;
-      height: 1px;
-      margin: 2rem auto;
-      background: #d5b875;
-    }
-
-    footer {
-      color: #8d879b;
-      font: 0.8rem/1.6 system-ui, sans-serif;
-      letter-spacing: 0.08em;
-    }
+    @media (prefers-reduced-motion:reduce) { *,*::before,*::after { animation-duration:.01ms !important; transition-duration:.01ms !important; scroll-behavior:auto !important; } }
   </style>
 </head>
 <body>
-  <main>
-    <div class="sigil" aria-hidden="true">✦</div>
-    <p class="eyebrow">A new world awaits</p>
-    <h1>Archmages<br>Gate</h1>
-    <p class="intro">Beyond the threshold, ancient magic stirs. The journey begins here.</p>
-    <div class="rule" aria-hidden="true"></div>
-    <footer>THE GATE IS OPEN</footer>
-  </main>
+  <div class="shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">✦</div>
+        <div><h1>Archmages Gate</h1><p>Character Journal</p></div>
+      </div>
+      <div class="top-actions">
+        <button class="btn ghost" id="exportBtn" type="button" title="Export character backup">⇩ <span class="desktop-label">Export</span></button>
+        <button class="btn ghost" id="importBtn" type="button" title="Import character backup">⇧ <span class="desktop-label">Import</span></button>
+        <input class="hidden-file" id="importFile" type="file" accept="application/json,.json">
+      </div>
+    </header>
+
+    <section class="character-bar" aria-label="Character selection">
+      <div class="character-select-wrap">
+        <label for="characterSelect">Your character</label>
+        <select id="characterSelect" aria-label="Select character"></select>
+        <button class="btn primary" id="addCharacter" type="button">＋ <span class="desktop-label">New</span></button>
+        <button class="btn danger small" id="deleteCharacter" type="button" title="Delete current character">×</button>
+      </div>
+      <div class="save-state" id="saveState" role="status" aria-live="polite"><span class="save-dot"></span><span>Saved on this device</span></div>
+    </section>
+
+    <nav class="tabs" aria-label="Character sections">
+      <button class="tab" data-page="overview" aria-selected="true">Overview</button>
+      <button class="tab" data-page="character" aria-selected="false">Character</button>
+      <button class="tab" data-page="combat" aria-selected="false">Combat</button>
+      <button class="tab" data-page="inventory" aria-selected="false">Inventory</button>
+      <button class="tab" data-page="reputation" aria-selected="false">Reputation</button>
+      <button class="tab" data-page="notes" aria-selected="false">Notes</button>
+    </nav>
+
+    <main id="appMain">
+      <section class="page active" id="page-overview">
+        <div class="page-heading"><div><p class="eyebrow">Your story begins</p><h2>Character overview</h2><p>A quick glance at your adventurer.</p></div></div>
+        <div class="grid overview-grid">
+          <article class="card hero-card">
+            <p class="eyebrow">Adventurer</p>
+            <h3 class="hero-name" id="overviewName">Unnamed Character</h3>
+            <p class="hero-sub" id="overviewOrigin">Origin not recorded</p>
+            <div class="hero-meta"><span class="chip" id="overviewLevel">Level —</span><span class="chip" id="overviewXP">XP —</span></div>
+          </article>
+          <article class="card">
+            <h3>At a glance</h3>
+            <div class="stat-row">
+              <div class="stat"><strong id="overviewHP">—</strong><span>Hit points</span></div>
+              <div class="stat"><strong id="overviewAC">—</strong><span>Armour class</span></div>
+              <div class="stat"><strong id="overviewMaxHP">—</strong><span>Max HP</span></div>
+            </div>
+          </article>
+          <article class="card">
+            <h3>Abilities</h3>
+            <div class="ability-grid" id="overviewAbilities"></div>
+          </article>
+          <article class="card">
+            <h3>Equipment</h3>
+            <div class="field"><label>Main hand</label><div id="overviewMainHand" class="hero-sub">—</div></div>
+            <div class="field" style="margin-top:12px"><label>Off hand</label><div id="overviewOffHand" class="hero-sub">—</div></div>
+            <div class="field" style="margin-top:12px"><label>Armour</label><div id="overviewArmour" class="hero-sub">—</div></div>
+          </article>
+          <article class="card">
+            <h3>Journal at a glance</h3>
+            <div class="stat-row">
+              <div class="stat"><strong id="overviewItems">0</strong><span>Items</span></div>
+              <div class="stat"><strong id="overviewFactions">0</strong><span>Factions</span></div>
+              <div class="stat"><strong id="overviewNotes">0</strong><span>Note chars</span></div>
+            </div>
+          </article>
+          <article class="card">
+            <h3>Quick actions</h3>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <button class="btn small" data-go="combat" type="button">Update combat</button>
+              <button class="btn small" data-go="inventory" type="button">Manage inventory</button>
+              <button class="btn small" data-go="notes" type="button">Add a note</button>
+            </div>
+          </article>
+        </div>
+        <p class="notice">Your character sheets are saved in this browser on this device. They do not automatically sync to other devices. Export a backup regularly to keep a separate copy.</p>
+      </section>
+
+      <section class="page" id="page-character">
+        <div class="page-heading"><div><p class="eyebrow">Who are you?</p><h2>Character details</h2><p>Identity, appearance and abilities.</p></div></div>
+        <div class="grid section-grid">
+          <article class="card grid section-grid">
+            <h3 class="subheading">Identity</h3>
+            <div class="field"><label for="name">Name</label><input id="name" data-path="name" placeholder="Character name"></div>
+            <div class="field"><label for="origin">Origin</label><input id="origin" data-path="origin" placeholder="Where you come from"></div>
+            <div class="field full"><label for="background">Background</label><textarea id="background" data-path="background" placeholder="Your character's background..."></textarea></div>
+            <div class="field"><label for="level">Level</label><input id="level" data-path="level" placeholder="Level" inputmode="numeric"></div>
+            <div class="field"><label for="experience">Experience</label><input id="experience" data-path="experience" placeholder="Experience points" inputmode="numeric"></div>
+          </article>
+          <article class="card grid section-grid">
+            <h3 class="subheading">Appearance</h3>
+            <div class="field"><label for="face">Face</label><input id="face" data-path="appearance.face"></div>
+            <div class="field"><label for="skin">Skin</label><input id="skin" data-path="appearance.skin"></div>
+            <div class="field"><label for="hair">Hair</label><input id="hair" data-path="appearance.hair"></div>
+            <div class="field"><label for="speech">Speech</label><input id="speech" data-path="appearance.speech"></div>
+          </article>
+          <article class="card full">
+            <h3>Abilities</h3>
+            <div class="ability-edit" id="abilityFields"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="page-combat">
+        <div class="page-heading"><div><p class="eyebrow">Ready for the road</p><h2>Combat & equipment</h2><p>Keep your combat details close at hand.</p></div></div>
+        <div class="grid section-grid">
+          <article class="card grid section-grid">
+            <h3 class="subheading">Defences & vitality</h3>
+            <div class="field"><label for="ac">AC · Armour Class</label><input id="ac" data-path="combat.ac" inputmode="decimal" placeholder="—"></div>
+            <div class="field"><label for="hp">HP · Current Hit Points</label><input id="hp" data-path="combat.hp" inputmode="decimal" placeholder="—"></div>
+            <div class="field full"><label for="maxHp">Maximum HP</label><input id="maxHp" data-path="combat.maxHp" inputmode="decimal" placeholder="—"></div>
+          </article>
+          <article class="card grid section-grid">
+            <h3 class="subheading">Equipment</h3>
+            <div class="field full"><label for="mainHand">Main hand</label><input id="mainHand" data-path="combat.mainHand" placeholder="Weapon or item"></div>
+            <div class="field full"><label for="offHand">Off hand</label><input id="offHand" data-path="combat.offHand" placeholder="Weapon, shield or item"></div>
+            <div class="field full"><label for="armour">Armour</label><input id="armour" data-path="combat.armour" placeholder="Worn armour"></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="page" id="page-inventory">
+        <div class="page-heading"><div><p class="eyebrow">What you carry</p><h2>Inventory slots</h2><p>Twenty spaces for your belongings.</p></div><span class="chip" id="inventoryCount">0 / 20 used</span></div>
+        <article class="card"><div class="inventory-list" id="inventoryList"></div></article>
+      </section>
+
+      <section class="page" id="page-reputation">
+        <div class="page-heading"><div><p class="eyebrow">Allies and adversaries</p><h2>Reputation</h2><p>Track how each faction regards you, from −5 to +5.</p></div><button class="btn primary" id="addFaction" type="button">＋ Add faction</button></div>
+        <article class="card">
+          <div class="reputation-list" id="reputationList"></div>
+          <div class="empty" id="reputationEmpty"><strong>No factions yet</strong>Add a faction to begin tracking your reputation.</div>
+        </article>
+      </section>
+
+      <section class="page" id="page-notes">
+        <div class="page-heading"><div><p class="eyebrow">The details worth remembering</p><h2>Conditions & notes</h2><p>Record active conditions, reminders and anything else you need.</p></div></div>
+        <article class="card">
+          <div class="field"><label for="conditionsAndNotes">Conditions & notes</label><textarea id="conditionsAndNotes" data-path="conditionsAndNotes" style="min-height:260px" placeholder="Conditions, ongoing effects, reminders and notes..."></textarea></div>
+        </article>
+      </section>
+    </main>
+
+    <nav class="mobile-nav" aria-label="Quick navigation">
+      <button class="tab" data-page="overview" aria-selected="true"><span>✧</span>Home</button>
+      <button class="tab" data-page="character" aria-selected="false"><span>♙</span>Character</button>
+      <button class="tab" data-page="combat" aria-selected="false"><span>⚔</span>Combat</button>
+      <button class="tab" data-page="inventory" aria-selected="false"><span>▤</span>Items</button>
+      <button class="tab" data-page="reputation" aria-selected="false"><span>⚖</span>Repute</button>
+      <button class="tab" data-page="notes" aria-selected="false"><span>✎</span>Notes</button>
+    </nav>
+    <footer class="footer">ARCHMAGES GATE · YOUR STORY, YOUR RECORD</footer>
+  </div>
+
+  <script>
+    (() => {
+      "use strict";
+      const STORAGE_KEY = "archmages-gate.characters.v1";
+      const ABILITIES = [
+        ["str","Strength"],["dex","Dexterity"],["con","Constitution"],
+        ["int","Intelligence"],["wis","Wisdom"],["cha","Charisma"]
+      ];
+      const $ = (id) => document.getElementById(id);
+      const makeId = () => (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : "char-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+      const blankCharacter = () => ({
+        id: makeId(), name: "", origin: "", background: "", level: "", experience: "",
+        appearance: {face:"",skin:"",hair:"",speech:""},
+        abilities: {str:"",dex:"",con:"",int:"",wis:"",cha:""},
+        combat: {ac:"",hp:"",maxHp:"",mainHand:"",offHand:"",armour:""},
+        inventory: Array(20).fill(""), reputation: [], conditionsAndNotes: ""
+      });
+      let characters = [];
+      let activeId = null;
+      let saveTimer = null;
+      let currentPage = "overview";
+
+      function normaliseCharacter(source) {
+        const base = blankCharacter();
+        if (!source || typeof source !== "object") return base;
+        const c = {...base, ...source, id: typeof source.id === "string" ? source.id : base.id};
+        c.appearance = {...base.appearance, ...(source.appearance && typeof source.appearance === "object" ? source.appearance : {})};
+        c.abilities = {...base.abilities, ...(source.abilities && typeof source.abilities === "object" ? source.abilities : {})};
+        c.combat = {...base.combat, ...(source.combat && typeof source.combat === "object" ? source.combat : {})};
+        c.inventory = Array.isArray(source.inventory) ? Array.from({length:20},(_,i)=>String(source.inventory[i] ?? "")) : base.inventory;
+        c.reputation = Array.isArray(source.reputation) ? source.reputation.filter(x=>x && typeof x==="object").map(x=>({id:typeof x.id==="string"?x.id:makeId(),name:String(x.name ?? ""),score:Math.max(-5,Math.min(5,Number(x.score)||0))})) : [];
+        ["name","origin","background","level","experience","conditionsAndNotes"].forEach(k=>c[k]=String(c[k] ?? ""));
+        ["face","skin","hair","speech"].forEach(k=>c.appearance[k]=String(c.appearance[k] ?? ""));
+        ABILITIES.forEach(([k])=>c.abilities[k]=String(c.abilities[k] ?? ""));
+        Object.keys(base.combat).forEach(k=>c.combat[k]=String(c.combat[k] ?? ""));
+        return c;
+      }
+      function load() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return;
+          const parsed = JSON.parse(raw);
+          if (parsed && parsed.schemaVersion === 1 && Array.isArray(parsed.characters)) {
+            characters = parsed.characters.map(normaliseCharacter);
+            activeId = typeof parsed.activeId === "string" ? parsed.activeId : null;
+          }
+        } catch (error) {
+          console.error("Could not load Archmages Gate data", error);
+          setSaveState("error","Saved data could not be read");
+        }
+      }
+      function activeCharacter() { return characters.find(c=>c.id===activeId) || null; }
+      function setSaveState(state,message) {
+        const el=$("saveState");
+        el.classList.toggle("error",state==="error");
+        el.querySelector("span:last-child").textContent=message;
+      }
+      function persist() {
+        clearTimeout(saveTimer);
+        setSaveState("saving","Saving…");
+        saveTimer=setTimeout(()=>{
+          try {
+            localStorage.setItem(STORAGE_KEY,JSON.stringify({schemaVersion:1,activeId,characters}));
+            setSaveState("saved","Saved on this device");
+          } catch(error) {
+            console.error("Could not save Archmages Gate data",error);
+            setSaveState("error","Save failed — export or free storage");
+          }
+        },180);
+      }
+      function updatePath(object,path,value) {
+        const parts=path.split(".");
+        let target=object;
+        for(let i=0;i<parts.length-1;i++) target=target[parts[i]];
+        target[parts[parts.length-1]]=value;
+      }
+      function getPath(object,path) { return path.split(".").reduce((o,k)=>o && o[k],object); }
+      function escapeHtml(value) {
+        return String(value ?? "").replace(/[&<>"']/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[ch]));
+      }
+      function renderCharacterSelect() {
+        const select=$("characterSelect");
+        select.innerHTML="";
+        if(!characters.length) {
+          const option=document.createElement("option"); option.value=""; option.textContent="No characters"; select.append(option);
+          return;
+        }
+        characters.forEach(c=>{
+          const option=document.createElement("option");
+          option.value=c.id; option.textContent=c.name.trim() || "Unnamed Character";
+          select.append(option);
+        });
+        select.value=activeId;
+      }
+      function renderFields() {
+        const c=activeCharacter();
+        document.querySelectorAll("[data-path]").forEach(input=>{
+          input.value=c ? getPath(c,input.dataset.path) ?? "" : "";
+          input.disabled=!c;
+        });
+        $("abilityFields").innerHTML=ABILITIES.map(([key,label])=>'<div class="field"><label for="ability-'+key+'">'+label+' · '+key.toUpperCase()+'</label><input id="ability-'+key+'" data-path="abilities.'+key+'" inputmode="decimal" placeholder="—" '+(!c?'disabled':'')+'></div>').join("");
+        document.querySelectorAll("#abilityFields [data-path]").forEach(input=>input.value=c?getPath(c,input.dataset.path)??"":"");
+        renderInventory(c);
+        renderReputation(c);
+        renderOverview(c);
+      }
+      function renderInventory(c) {
+        const list=$("inventoryList");
+        if(!c) { list.innerHTML=""; $("inventoryCount").textContent="0 / 20 used"; return; }
+        list.innerHTML=c.inventory.map((item,i)=>'<label class="inventory-item"><span class="slot-number">'+(i+1)+'.</span><input aria-label="Inventory slot '+(i+1)+'" data-inventory="'+i+'" value="'+escapeHtml(item)+'" placeholder="Empty slot"></label>').join("");
+        const used=c.inventory.filter(v=>v.trim()).length;
+        $("inventoryCount").textContent=used+" / 20 used";
+      }
+      function renderReputation(c) {
+        const list=$("reputationList"),empty=$("reputationEmpty");
+        list.innerHTML="";
+        if(!c || !c.reputation.length) { empty.hidden=false; return; }
+        empty.hidden=true;
+        c.reputation.forEach(rep=>{
+          const row=document.createElement("div"); row.className="rep-row";
+          const name=document.createElement("input"); name.type="text"; name.value=rep.name; name.placeholder="Faction name"; name.setAttribute("aria-label","Faction name");
+          name.addEventListener("input",()=>{rep.name=name.value;persist();});
+          const range=document.createElement("input"); range.type="range"; range.min="-5"; range.max="5"; range.step="1"; range.value=rep.score; range.setAttribute("aria-label","Reputation score");
+          const score=document.createElement("span"); score.className="rep-score"; score.textContent=rep.score>0?"+"+rep.score:String(rep.score);
+          range.addEventListener("input",()=>{rep.score=Number(range.value);score.textContent=rep.score>0?"+"+rep.score:String(rep.score);persist();});
+          const remove=document.createElement("button"); remove.className="icon-btn"; remove.type="button"; remove.textContent="×"; remove.setAttribute("aria-label","Remove faction");
+          remove.addEventListener("click",()=>{c.reputation=c.reputation.filter(x=>x.id!==rep.id);renderReputation(c);renderOverview(c);persist();});
+          row.append(name,range,score,remove); list.append(row);
+        });
+      }
+      function renderOverview(c) {
+        const empty=!c;
+        const value=(v)=>String(v ?? "").trim() || "—";
+        $("overviewName").textContent=empty?"No character selected":value(c.name)==="—"?"Unnamed Character":c.name;
+        $("overviewOrigin").textContent=empty?"Create a character to begin":value(c.origin)==="—"?"Origin not recorded":c.origin;
+        $("overviewLevel").textContent="Level "+(empty?"—":value(c.level));
+        $("overviewXP").textContent="XP "+(empty?"—":value(c.experience));
+        $("overviewHP").textContent=empty?"—":value(c.combat.hp);
+        $("overviewAC").textContent=empty?"—":value(c.combat.ac);
+        $("overviewMaxHP").textContent=empty?"—":value(c.combat.maxHp);
+        $("overviewAbilities").innerHTML=ABILITIES.map(([k,label])=>'<div class="ability"><b>'+ (empty?"—":escapeHtml(value(c.abilities[k]))) +'</b><small>'+k.toUpperCase()+'</small></div>').join("");
+        $("overviewMainHand").textContent=empty?"—":value(c.combat.mainHand);
+        $("overviewOffHand").textContent=empty?"—":value(c.combat.offHand);
+        $("overviewArmour").textContent=empty?"—":value(c.combat.armour);
+        $("overviewItems").textContent=empty?"0":c.inventory.filter(v=>v.trim()).length;
+        $("overviewFactions").textContent=empty?"0":c.reputation.length;
+        $("overviewNotes").textContent=empty?"0":c.conditionsAndNotes.length;
+      }
+      function render() {
+        renderCharacterSelect();
+        const has=!!activeCharacter();
+        document.querySelectorAll("main input,main textarea").forEach(el=>el.disabled=!has);
+        $("addFaction").disabled=!has;
+        $("addFaction").style.opacity=has?"1":".5";
+        renderFields();
+        setSaveState("saved","Saved on this device");
+      }
+      function showPage(page) {
+        currentPage=page;
+        document.querySelectorAll(".page").forEach(el=>el.classList.toggle("active",el.id==="page-"+page));
+        document.querySelectorAll("[data-page]").forEach(btn=>btn.setAttribute("aria-selected",String(btn.dataset.page===page)));
+        window.scrollTo({top:0,behavior:"smooth"});
+      }
+      function addCharacter() {
+        const c=blankCharacter();
+        characters.push(c); activeId=c.id; render(); persist(); showPage("character");
+        const name=$("name"); if(name) name.focus();
+      }
+      function exportData() {
+        const payload={app:"Archmages Gate",schemaVersion:1,exportedAt:new Date().toISOString(),activeId,characters};
+        const blob=new Blob([JSON.stringify(payload,null,2)],{type:"application/json"});
+        const url=URL.createObjectURL(blob); const a=document.createElement("a");
+        a.href=url; a.download="archmages-gate-backup-"+new Date().toISOString().slice(0,10)+".json";
+        document.body.append(a); a.click(); a.remove(); URL.revokeObjectURL(url);
+      }
+      async function importData(file) {
+        if(!file) return;
+        try {
+          const parsed=JSON.parse(await file.text());
+          if(!parsed || parsed.schemaVersion!==1 || !Array.isArray(parsed.characters)) throw new Error("This file is not a supported Archmages Gate backup.");
+          const imported=parsed.characters.map(normaliseCharacter);
+          if(!imported.length) throw new Error("The backup does not contain any characters.");
+          if(!confirm("Import "+imported.length+" character(s)? This will replace the characters currently saved in this browser.")) return;
+          characters=imported; activeId=imported.some(c=>c.id===parsed.activeId)?parsed.activeId:imported[0].id;
+          render(); persist(); alert("Characters imported successfully.");
+        } catch(error) { alert("Import failed: "+error.message); }
+        finally { $("importFile").value=""; }
+      }
+
+      load();
+      if(!characters.length) { const starter=blankCharacter(); starter.name=""; characters=[starter]; activeId=starter.id; }
+      if(!activeCharacter()) activeId=characters[0]?.id ?? null;
+      render();
+
+      document.addEventListener("input",event=>{
+        const c=activeCharacter(); if(!c) return;
+        const target=event.target;
+        if(target.matches("[data-path]")) {
+          updatePath(c,target.dataset.path,target.value);
+          if(["name","origin","level","experience","combat.hp","combat.ac","combat.maxHp","combat.mainHand","combat.offHand","combat.armour","conditionsAndNotes"].includes(target.dataset.path)) renderOverview(c);
+          if(target.dataset.path==="name") renderCharacterSelect();
+          persist();
+        } else if(target.matches("[data-inventory]")) {
+          c.inventory[Number(target.dataset.inventory)]=target.value;
+          const used=c.inventory.filter(v=>v.trim()).length;
+          $("inventoryCount").textContent=used+" / 20 used"; $("overviewItems").textContent=used;
+          persist();
+        }
+      });
+      document.addEventListener("change",event=>{
+        if(event.target.matches("[data-path]")) {
+          const c=activeCharacter(); if(c) {updatePath(c,event.target.dataset.path,event.target.value);renderOverview(c);persist();}
+        }
+      });
+      $("characterSelect").addEventListener("change",event=>{activeId=event.target.value;render();});
+      $("addCharacter").addEventListener("click",addCharacter);
+      $("deleteCharacter").addEventListener("click",()=>{
+        const c=activeCharacter(); if(!c) return;
+        const label=c.name.trim() || "this character";
+        if(!confirm("Delete "+label+"? This cannot be undone. Export a backup first if you may need this sheet later.")) return;
+        characters=characters.filter(item=>item.id!==c.id);
+        if(!characters.length) { const fresh=blankCharacter(); characters.push(fresh); activeId=fresh.id; }
+        else activeId=characters[0].id;
+        render(); persist(); showPage("overview");
+      });
+      $("addFaction").addEventListener("click",()=>{
+        const c=activeCharacter(); if(!c) return;
+        c.reputation.push({id:makeId(),name:"",score:0}); renderReputation(c); renderOverview(c); persist();
+        const inputs=$("reputationList").querySelectorAll('input[type="text"]'); inputs[inputs.length-1]?.focus();
+      });
+      $("exportBtn").addEventListener("click",exportData);
+      $("importBtn").addEventListener("click",()=>$("importFile").click());
+      $("importFile").addEventListener("change",event=>importData(event.target.files[0]));
+      document.querySelectorAll("[data-page]").forEach(btn=>btn.addEventListener("click",()=>showPage(btn.dataset.page)));
+      document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>showPage(btn.dataset.go)));
+      window.addEventListener("beforeunload",()=>{clearTimeout(saveTimer);try{localStorage.setItem(STORAGE_KEY,JSON.stringify({schemaVersion:1,activeId,characters}));}catch(error){/* save status already reports storage errors */}});
+    })();
+  </script>
 </body>
 </html>
