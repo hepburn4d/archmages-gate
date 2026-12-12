@@ -35,7 +35,6 @@
     .brand-mark { width:42px; height:42px; border:1px solid var(--gold); border-radius:50%; display:grid; place-items:center; color:var(--gold-soft); font-size:21px; box-shadow: inset 0 0 18px #bd8cff20, 0 0 24px #bd8cff18; flex:none; }
     .brand h1 { margin:0; font: 400 clamp(1.25rem, 3vw, 1.8rem)/1.1 Georgia,serif; letter-spacing:.01em; }
     .brand p { margin:4px 0 0; color:var(--muted); font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; }
-    .top-actions { display:flex; gap:8px; align-items:center; }
     .btn { border:1px solid var(--line); background:#211e2d; color:var(--ink); border-radius:10px; padding:10px 13px; font-size:.86rem; transition:background .15s,border-color .15s,transform .15s; }
     .btn:hover { border-color:#75638b; background:#2a2538; }
     .btn:active { transform:translateY(1px); }
@@ -49,9 +48,6 @@
     select, input, textarea { color:var(--ink); background:#14121d; border:1px solid #40384d; border-radius:9px; padding:11px 12px; width:100%; min-width:0; outline:none; }
     select:focus, input:focus, textarea:focus { border-color:var(--gold); box-shadow:0 0 0 3px #d5b8751c; }
     #characterSelect { width:min(300px, 52vw); font-family:Georgia,serif; font-size:.95rem; padding:9px 10px; }
-    .save-state { color:var(--muted); font-size:.76rem; display:flex; align-items:center; gap:7px; white-space:nowrap; }
-    .save-dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 9px #91b99b70; }
-    .save-state.error .save-dot { background:var(--red); }
     .tabs { display:flex; gap:5px; overflow-x:auto; scrollbar-width:none; padding:5px; background:#171520; border:1px solid #302a3a; border-radius:13px; }
     .tabs::-webkit-scrollbar { display:none; }
     .tab { flex:1 0 auto; border:0; border-radius:9px; color:#aaa2b6; background:transparent; padding:11px 14px; font-size:.83rem; }
@@ -115,13 +111,9 @@
       .topbar { padding:0 0 7px; min-height:36px; }
       .brand-mark { display:none; }
       .brand p { display:none; }
-      .top-actions .btn { padding:6px 9px; font-size:.72rem; border-radius:8px; }
-      .top-actions .desktop-label { display:none; }
       .character-bar { align-items:center; flex-direction:row; gap:8px; padding:8px 0 7px; }
       .character-select-wrap { width:auto; }
       #characterSelect { flex:1; width:1px; min-width:0; }
-      .save-state { padding-left:2px; font-size:0; gap:0; }
-      .save-dot { width:8px; height:8px; }
       .tabs { display:none; }
       main { padding-top:5px; }
       .overview-grid, .section-grid { grid-template-columns:1fr; }
@@ -147,11 +139,7 @@
       <div class="brand">
         
       </div>
-      <div class="top-actions">
-        <button class="btn ghost" id="exportBtn" type="button" title="Export character backup">⇩ <span class="desktop-label">Export</span></button>
-        <button class="btn ghost" id="importBtn" type="button" title="Import character backup">⇧ <span class="desktop-label">Import</span></button>
-        <input class="hidden-file" id="importFile" type="file" accept="application/json,.json">
-      </div>
+
     </header>
 
     <section class="character-bar" aria-label="Character selection">
@@ -161,7 +149,7 @@
         <button class="btn primary" id="addCharacter" type="button">＋ <span class="desktop-label">New</span></button>
         <button class="btn danger small" id="deleteCharacter" type="button" title="Delete current character">×</button>
       </div>
-      <div class="save-state" id="saveState" role="status" aria-live="polite"><span class="save-dot"></span><span>Saved on this device</span></div>
+
     </section>
 
     <nav class="tabs" aria-label="Character sections">
@@ -349,9 +337,7 @@
       }
       function activeCharacter() { return characters.find(c=>c.id===activeId) || null; }
       function setSaveState(state,message) {
-        const el=$("saveState");
-        el.classList.toggle("error",state==="error");
-        el.querySelector("span:last-child").textContent=message;
+        // Saving continues silently; no status indicator is shown in the compact interface.
       }
       function persist() {
         clearTimeout(saveTimer);
@@ -526,9 +512,6 @@
         c.reputation.push({id:makeId(),name:"",score:0}); renderReputation(c); renderOverview(c); persist();
         const inputs=$("reputationList").querySelectorAll('input[type="text"]'); inputs[inputs.length-1]?.focus();
       });
-      $("exportBtn").addEventListener("click",exportData);
-      $("importBtn").addEventListener("click",()=>$("importFile").click());
-      $("importFile").addEventListener("change",event=>importData(event.target.files[0]));
       document.querySelectorAll("[data-page]").forEach(btn=>btn.addEventListener("click",()=>showPage(btn.dataset.page)));
       document.querySelectorAll("[data-go]").forEach(btn=>btn.addEventListener("click",()=>showPage(btn.dataset.go)));
       window.addEventListener("beforeunload",()=>{clearTimeout(saveTimer);try{localStorage.setItem(STORAGE_KEY,JSON.stringify({schemaVersion:1,activeId,characters}));}catch(error){/* save status already reports storage errors */}});
