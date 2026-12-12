@@ -29,9 +29,9 @@
     body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% -15%, #342747 0, var(--bg) 48rem); }
     button, input, textarea, select { font: inherit; }
     button { cursor: pointer; }
-    .shell { width: min(1120px, 100%); margin: 0 auto; padding: 22px 22px 100px; }
-    .topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; padding: 8px 0 22px; border-bottom:1px solid #332d40; }
-    .brand { display:flex; align-items:center; gap:12px; min-width:0; }
+    .shell { width: min(1120px, 100%); margin: 0 auto; padding: 12px 22px 100px; }
+    .topbar { display:flex; align-items:center; justify-content:flex-end; gap:10px; padding: 0 0 9px; border-bottom:1px solid #332d40; min-height:42px; }
+    .brand { display:none; }
     .brand-mark { width:42px; height:42px; border:1px solid var(--gold); border-radius:50%; display:grid; place-items:center; color:var(--gold-soft); font-size:21px; box-shadow: inset 0 0 18px #bd8cff20, 0 0 24px #bd8cff18; flex:none; }
     .brand h1 { margin:0; font: 400 clamp(1.25rem, 3vw, 1.8rem)/1.1 Georgia,serif; letter-spacing:.01em; }
     .brand p { margin:4px 0 0; color:var(--muted); font-size:.7rem; letter-spacing:.18em; text-transform:uppercase; }
@@ -43,12 +43,12 @@
     .btn.ghost { background:transparent; }
     .btn.danger { color:#f0b1ac; border-color:#654044; }
     .btn.small { padding:7px 10px; font-size:.78rem; }
-    .character-bar { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:20px 0 16px; }
-    .character-select-wrap { min-width:0; display:flex; align-items:center; gap:12px; }
-    .character-select-wrap label { color:var(--muted); font-size:.72rem; text-transform:uppercase; letter-spacing:.13em; white-space:nowrap; }
+    .character-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:10px 0 9px; }
+    .character-select-wrap { min-width:0; display:flex; align-items:center; gap:8px; flex:1; }
+    .character-select-wrap label { display:none; }
     select, input, textarea { color:var(--ink); background:#14121d; border:1px solid #40384d; border-radius:9px; padding:11px 12px; width:100%; min-width:0; outline:none; }
     select:focus, input:focus, textarea:focus { border-color:var(--gold); box-shadow:0 0 0 3px #d5b8751c; }
-    #characterSelect { width:min(300px, 52vw); font-family:Georgia,serif; font-size:1.05rem; }
+    #characterSelect { width:min(300px, 52vw); font-family:Georgia,serif; font-size:.95rem; padding:9px 10px; }
     .save-state { color:var(--muted); font-size:.76rem; display:flex; align-items:center; gap:7px; white-space:nowrap; }
     .save-dot { width:7px; height:7px; border-radius:50%; background:var(--green); box-shadow:0 0 9px #91b99b70; }
     .save-state.error .save-dot { background:var(--red); }
@@ -56,11 +56,11 @@
     .tabs::-webkit-scrollbar { display:none; }
     .tab { flex:1 0 auto; border:0; border-radius:9px; color:#aaa2b6; background:transparent; padding:11px 14px; font-size:.83rem; }
     .tab[aria-selected="true"] { background:#3a3049; color:#f3dfad; box-shadow:inset 0 0 0 1px #5c4b6e; }
-    main { padding-top:20px; }
+    main { padding-top:10px; }
     .page { display:none; animation:fade .18s ease; }
     .page.active { display:block; }
     @keyframes fade { from { opacity:.5; transform:translateY(3px); } to { opacity:1; transform:none; } }
-    .page-heading { display:flex; align-items:flex-end; justify-content:space-between; gap:12px; margin:2px 0 17px; }
+    .page-heading { display:none; }
     .page-heading h2 { margin:0; font:400 1.7rem/1.15 Georgia,serif; }
     .page-heading p { margin:5px 0 0; color:var(--muted); font-size:.83rem; }
     .eyebrow { color:var(--gold); text-transform:uppercase; letter-spacing:.18em; font-size:.67rem; margin:0 0 7px; }
@@ -106,23 +106,23 @@
     .icon-btn { width:32px; height:32px; border:1px solid #4b3d4b; border-radius:8px; color:#c99b9b; background:transparent; }
     .empty { border:1px dashed #51465b; border-radius:12px; padding:28px 18px; text-align:center; color:var(--muted); }
     .empty strong { display:block; color:var(--ink); font:1.2rem Georgia,serif; margin-bottom:7px; }
-    .notice { color:#a9a1b5; font-size:.75rem; line-height:1.5; margin:14px 2px 0; }
-    .footer { text-align:center; color:#756e80; font-size:.7rem; letter-spacing:.1em; margin-top:32px; }
+    .notice { color:#a9a1b5; font-size:.7rem; line-height:1.45; margin:10px 2px 0; }
+    .footer { display:none; }
     .mobile-nav { display:none; }
     .hidden-file { display:none; }
     @media (max-width:720px) {
-      .shell { padding:13px 13px calc(92px + env(safe-area-inset-bottom)); }
-      .topbar { padding:5px 0 15px; }
-      .brand-mark { width:37px; height:37px; }
-      .brand p { font-size:.59rem; letter-spacing:.12em; }
-      .top-actions .btn { padding:9px 10px; font-size:.76rem; }
+      .shell { padding:8px 13px calc(92px + env(safe-area-inset-bottom)); }
+      .topbar { padding:0 0 7px; min-height:36px; }
+      .brand-mark { display:none; }
+      .brand p { display:none; }
+      .top-actions .btn { padding:6px 9px; font-size:.72rem; border-radius:8px; }
       .top-actions .desktop-label { display:none; }
-      .character-bar { align-items:flex-start; flex-direction:column; gap:10px; padding:15px 0 12px; }
-      .character-select-wrap { width:100%; }
-      #characterSelect { flex:1; width:1px; }
-      .save-state { padding-left:2px; }
+      .character-bar { align-items:center; flex-direction:row; gap:8px; padding:8px 0 7px; }
+      .character-select-wrap { width:auto; }
+      #characterSelect { flex:1; width:1px; min-width:0; }
+      .save-state { padding-left:2px; font-size:0; gap:0; }\n      .save-dot { width:8px; height:8px; }
       .tabs { display:none; }
-      main { padding-top:9px; }
+      main { padding-top:5px; }
       .overview-grid, .section-grid { grid-template-columns:1fr; }
       .page-heading h2 { font-size:1.5rem; }
       .card { padding:14px; }
@@ -144,8 +144,7 @@
   <div class="shell">
     <header class="topbar">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">✦</div>
-        <div><h1>Archmages Gate</h1><p>Character Journal</p></div>
+        
       </div>
       <div class="top-actions">
         <button class="btn ghost" id="exportBtn" type="button" title="Export character backup">⇩ <span class="desktop-label">Export</span></button>
@@ -156,7 +155,7 @@
 
     <section class="character-bar" aria-label="Character selection">
       <div class="character-select-wrap">
-        <label for="characterSelect">Your character</label>
+        
         <select id="characterSelect" aria-label="Select character"></select>
         <button class="btn primary" id="addCharacter" type="button">＋ <span class="desktop-label">New</span></button>
         <button class="btn danger small" id="deleteCharacter" type="button" title="Delete current character">×</button>
@@ -175,7 +174,7 @@
 
     <main id="appMain">
       <section class="page active" id="page-overview">
-        <div class="page-heading"><div><p class="eyebrow">Your story begins</p><h2>Character overview</h2><p>A quick glance at your adventurer.</p></div></div>
+        
         <div class="grid overview-grid">
           <article class="card hero-card">
             <p class="eyebrow">Adventurer</p>
@@ -222,7 +221,7 @@
       </section>
 
       <section class="page" id="page-character">
-        <div class="page-heading"><div><p class="eyebrow">Who are you?</p><h2>Character details</h2><p>Identity, appearance and abilities.</p></div></div>
+        
         <div class="grid section-grid">
           <article class="card grid section-grid">
             <h3 class="subheading">Identity</h3>
@@ -247,7 +246,7 @@
       </section>
 
       <section class="page" id="page-combat">
-        <div class="page-heading"><div><p class="eyebrow">Ready for the road</p><h2>Combat & equipment</h2><p>Keep your combat details close at hand.</p></div></div>
+        
         <div class="grid section-grid">
           <article class="card grid section-grid">
             <h3 class="subheading">Defences & vitality</h3>
@@ -265,12 +264,12 @@
       </section>
 
       <section class="page" id="page-inventory">
-        <div class="page-heading"><div><p class="eyebrow">What you carry</p><h2>Inventory slots</h2><p>Twenty spaces for your belongings.</p></div><span class="chip" id="inventoryCount">0 / 20 used</span></div>
+        <div style="display:flex;justify-content:flex-end;margin:0 0 8px"><span class="chip" id="inventoryCount">0 / 20 used</span></div>
         <article class="card"><div class="inventory-list" id="inventoryList"></div></article>
       </section>
 
       <section class="page" id="page-reputation">
-        <div class="page-heading"><div><p class="eyebrow">Allies and adversaries</p><h2>Reputation</h2><p>Track how each faction regards you, from −5 to +5.</p></div><button class="btn primary" id="addFaction" type="button">＋ Add faction</button></div>
+        <div style="display:flex;justify-content:flex-end;margin:0 0 8px"><button class="btn primary small" id="addFaction" type="button">＋ Add faction</button></div>
         <article class="card">
           <div class="reputation-list" id="reputationList"></div>
           <div class="empty" id="reputationEmpty"><strong>No factions yet</strong>Add a faction to begin tracking your reputation.</div>
@@ -278,7 +277,7 @@
       </section>
 
       <section class="page" id="page-notes">
-        <div class="page-heading"><div><p class="eyebrow">The details worth remembering</p><h2>Conditions & notes</h2><p>Record active conditions, reminders and anything else you need.</p></div></div>
+        
         <article class="card">
           <div class="field"><label for="conditionsAndNotes">Conditions & notes</label><textarea id="conditionsAndNotes" data-path="conditionsAndNotes" style="min-height:260px" placeholder="Conditions, ongoing effects, reminders and notes..."></textarea></div>
         </article>
