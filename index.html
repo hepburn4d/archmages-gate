@@ -130,7 +130,11 @@ dialog{width:min(440px,calc(100% - 28px));border:1px solid #75648a;border-radius
 
 /* Level is a typographic label, not a boxed control */
 .progress-stack .level-chip{display:block!important;width:auto!important;min-width:0!important;min-height:0!important;height:auto!important;padding:0!important;margin:0 2px 0 0!important;border:0!important;border-radius:0!important;background:transparent!important;background-color:transparent!important;background-image:none!important;box-shadow:none!important;color:#ead6a2!important;font:600 .92rem/1.2 Georgia,serif!important;letter-spacing:.08em!important}.progress-stack .level-chip{display:flex!important;align-items:center;justify-content:flex-end;gap:6px}.action-dots{display:inline-flex;align-items:center;gap:3px}.action-dots i{display:block;width:7px;height:7px;border-radius:50%;background:#42c879;box-shadow:0 0 5px rgba(66,200,121,.45)}
-\n/* Keep section navigation anchored to the bottom edge, clear of phone safe areas. */\n.tab-nav{position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(1096px,calc(100% - 24px));margin:0;z-index:50;background:rgba(28,25,39,.94);box-shadow:0 -5px 22px #0005,0 5px 16px #0004}\n.shell{padding-bottom:calc(104px + env(safe-area-inset-bottom))}\n@media(max-width:760px){.tab-nav{bottom:calc(8px + env(safe-area-inset-bottom));width:calc(100% - 20px)}.shell{padding-bottom:calc(100px + env(safe-area-inset-bottom))}}\n</style>
+\n/* Keep section navigation anchored to the bottom edge, clear of phone safe areas. */
+.tab-nav{position:fixed;top:auto;bottom:calc(10px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:min(1096px,calc(100% - 24px));margin:0;z-index:50;background:rgba(28,25,39,.94);box-shadow:0 -5px 22px #0005,0 5px 16px #0004}
+.shell{padding-bottom:calc(104px + env(safe-area-inset-bottom))}
+@media(max-width:760px){.tab-nav{bottom:calc(8px + env(safe-area-inset-bottom));width:calc(100% - 20px)}.shell{padding-bottom:calc(100px + env(safe-area-inset-bottom))}}
+</style>
 </head>
 <body><div class="shell">
 <header class="topbar"></header>
