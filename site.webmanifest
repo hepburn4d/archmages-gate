@@ -7,7 +7,7 @@
   "theme_color": "#11101a",
   "icons": [
     {
-      "src": "/icons/archmage-gate.svg",
+      "src": "./icons/archmage-gate.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
