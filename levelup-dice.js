@@ -3,7 +3,42 @@
   if (!field || !window.MutationObserver) return;
 
   const addDiceToLevelUps = () => {
-    field.querySelectorAll(".levelup-group").forEach((group) => {
+    const groups = field.querySelectorAll(".levelup-group");
+    if (groups.length && !field.querySelector(".levelup-current-stats")) {
+      const details = document.createElement("details");
+      details.className = "levelup-current-stats";
+      const summary = document.createElement("summary");
+      summary.textContent = "Current stats";
+      const grid = document.createElement("div");
+      grid.className = "levelup-current-stats-grid";
+
+      const stats = Array.from(document.querySelectorAll("#abilities .ability")).map((ability) => ({
+        label: ability.querySelector("small")?.textContent.trim() || "Ability",
+        value: ability.querySelector(".ability-value")?.textContent.trim() || "—"
+      }));
+      const currentHp = document.getElementById("hpCurrent")?.textContent.trim() || "—";
+      const maxHp = document.getElementById("hpMax")?.textContent.trim() || "—";
+      stats.push(
+        { label: "HP", value: currentHp + " / " + maxHp },
+        { label: "AC", value: document.getElementById("acView")?.textContent.trim() || "—" }
+      );
+
+      stats.forEach(({ label, value }) => {
+        const item = document.createElement("div");
+        item.className = "levelup-current-stat";
+        const name = document.createElement("span");
+        name.textContent = label;
+        const statValue = document.createElement("strong");
+        statValue.textContent = value;
+        item.append(name, statValue);
+        grid.append(item);
+      });
+
+      details.append(summary, grid);
+      field.insertBefore(details, groups[0]);
+    }
+
+    groups.forEach((group) => {
       const input = group.querySelector(".levelup-hp");
       if (!input || group.querySelector(".levelup-die-roll")) return;
 
